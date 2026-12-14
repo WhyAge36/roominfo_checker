@@ -1,13 +1,48 @@
-# Sick Room Finder (retired)
+# Sick Room Finder (self-hosted)
 
-Sick Room Finder was a room occupancy checker and visual timetable for centrally administered lecture halls and seminar rooms at ETH Zurich.
+Room occupancy checker and visual timetable for centrally administered lecture halls and seminar rooms at ETH Zurich.
 
-**The project is retired.** At the request of ETH Zurich, the site no longer collects or publishes room occupancy data. [rooms.saravanja.ch](https://rooms.saravanja.ch) now shows only a retirement notice.
+Sick Room Finder was created by Oliver Šaravanja ([original project](https://github.com/ollie-sara/roominfo_checker)). The public site was retired in 2026 at ETH Zurich's request. This fork restores the last working version for **private, self-hosted use only**. Please do not expose it publicly.
 
-ETH Zurich is working with the universities of the Canton of Zurich on [a project](https://www.dizh.uzh.ch/2025/06/11/lernumgebung-zh/) to improve access to information about available learning spaces. Keep an eye out for it!
+## How it works
 
-For questions or input about the project, please contact the [ETH Academic Services](https://www.akd.ethz.ch).
+- **Scraper** (`checker_script/main.py`) fetches room schedules from the ETH room info API and writes 15-minute availability blocks (Mon-Fri, 08:00-20:00, this week and next) to a JSON file.
+- **Frontend** (`docs/`) is a static Jekyll site that reads `data/data.json`. Browsers never talk to ETH; they only read the file cached on your server.
+
+### Request budget
+
+- The list of eligible rooms is cached (`ROOMINFO_CACHE`, default 7 days), so a normal run makes one request per room (about 180) instead of about 540.
+- Each room's two weeks are fetched in one request.
+- Requests are sequential with a delay (`ROOMINFO_REQUEST_DELAY`, default 0.5 s).
+- If a room fails, its data from the previous run is kept (same week only).
+
+## NixOS
+
+```nix
+# flake inputs
+roominfo.url = "github:WhyAge36/roominfo_checker";
+
+# modules
+roominfo.nixosModules.default
+{
+  services.roominfo = {
+    enable = true;
+    hostName = "rooms.lan";
+    # schedule = "*-*-* 06,14:00:00";  # default, Europe/Zurich
+  };
+}
+```
+
+This sets up a systemd timer (`roominfo-scraper`) that writes to `/var/lib/roominfo`, and an nginx virtual host serving the site. No firewall ports are opened, so keep it on your LAN or VPN.
+
+## Local run
+
+```bash
+pip install requests
+python checker_script/main.py            # writes docs/data/data.json
+nix build .#site                         # or: cd docs && jekyll serve
+```
 
 ## License
 
-[MIT](LICENSE)
+[MIT](LICENSE), copyright Oliver Šaravanja.

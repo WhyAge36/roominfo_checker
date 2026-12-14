@@ -11,3 +11,5 @@ _site/*
 
 # Ignore Python virtual environment
 .venv
+result
+result-*
