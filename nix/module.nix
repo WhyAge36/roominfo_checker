@@ -16,6 +16,30 @@ in
       description = "nginx virtual host name to serve the site on.";
     };
 
+    webServer = lib.mkOption {
+      type = lib.types.enum [ "nginx" "none" ];
+      default = "nginx";
+      description = ''
+        Web server to configure. With "none", only the scraper runs; serve
+        `services.roominfo.siteRoot` and `services.roominfo.dataFile` yourself
+        (the page fetches the data from /data/data.json).
+      '';
+    };
+
+    siteRoot = lib.mkOption {
+      type = lib.types.path;
+      readOnly = true;
+      default = pkgsSelf.site;
+      description = "Built static site (read-only).";
+    };
+
+    dataFile = lib.mkOption {
+      type = lib.types.str;
+      readOnly = true;
+      default = "${stateDir}/data.json";
+      description = "Path of the generated data.json (read-only).";
+    };
+
     schedule = lib.mkOption {
       type = lib.types.str;
       default = "*-*-* 06,14:00:00";
@@ -66,12 +90,12 @@ in
       };
     };
 
-    services.nginx = {
+    services.nginx = lib.mkIf (cfg.webServer == "nginx") {
       enable = true;
       virtualHosts.${cfg.hostName} = {
-        root = pkgsSelf.site;
+        root = cfg.siteRoot;
         locations."= /data/data.json" = {
-          alias = "${stateDir}/data.json";
+          alias = cfg.dataFile;
           extraConfig = ''
             add_header Cache-Control no-cache;
             gzip on;

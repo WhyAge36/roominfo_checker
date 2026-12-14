@@ -33,6 +33,8 @@ roominfo.nixosModules.default
 }
 ```
 
+To use another web server (e.g. Caddy), set `webServer = "none"` and serve `config.services.roominfo.siteRoot`, with `/data/data.json` mapped to `config.services.roominfo.dataFile`.
+
 This sets up a systemd timer (`roominfo-scraper`) that writes to `/var/lib/roominfo`, and an nginx virtual host serving the site. No firewall ports are opened, so keep it on your LAN or VPN.
 
 ## Local run
