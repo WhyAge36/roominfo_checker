@@ -2,7 +2,7 @@
 
 Room occupancy checker and visual timetable for centrally administered lecture halls and seminar rooms at ETH Zurich.
 
-Sick Room Finder was created by Oliver Šaravanja ([original project](https://github.com/ollie-sara/roominfo_checker)). The public site was retired in 2026 at ETH Zurich's request. This fork restores the last working version for **private, self-hosted use only**. Please do not expose it publicly.
+Sick Room Finder was created by Oliver Šaravanja ([original project](https://github.com/ollie-sara/roominfo_checker)). The public site was retired in 2026 at ETH Zurich's request. This fork restores the last working version for **private use only**.
 
 ## How it works
 
